@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src * data:;">
+  <title>Langston News</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #f5f5f5;
+      --bg-secondary: #ffffff;
+      --bg-hover: #f0f0f0;
+      --bg-selected: #e8f4fd;
+      --text-primary: #1a1a1a;
+      --text-secondary: #555555;
+      --text-muted: #888888;
+      --border-color: #e0e0e0;
+      --accent-economist: #e3120b;
+      --accent-ft: #fcd0b1;
+      --sidebar-width: 320px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #1a1a1a;
+      --bg-secondary: #252525;
+      --bg-hover: #333333;
+      --bg-selected: #2a3a4a;
+      --text-primary: #f0f0f0;
+      --text-secondary: #b0b0b0;
+      --text-muted: #777777;
+      --border-color: #3a3a3a;
+      --accent-economist: #ff4d4d;
+      --accent-ft: #fcd0b1;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      -webkit-app-region: drag;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 16px;
+      padding-left: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+    }
+
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .header-controls {
+      -webkit-app-region: no-drag;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      -webkit-app-region: no-drag;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-secondary);
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* Theme toggle button */
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .theme-toggle svg {
+      display: block;
+    }
+
+    .theme-icon-dark {
+      display: none;
+    }
+
+    [data-theme="dark"] .theme-icon-light {
+      display: none;
+    }
+
+    [data-theme="dark"] .theme-icon-dark {
+      display: block;
+    }
+
+    /* Account dropdown */
+    .account-container {
+      position: relative;
+    }
+
+    .account-btn {
+      -webkit-app-region: no-drag;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+
+    .account-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .account-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .account-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 4px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      min-width: 220px;
+      z-index: 100;
+      display: none;
+    }
+
+    .account-dropdown.show {
+      display: block;
+    }
+
+    .account-dropdown-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .account-service {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .account-service:last-child {
+      border-bottom: none;
+    }
+
+    .account-service-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .account-service-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .account-service-status {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ccc;
+    }
+
+    .status-dot.connected {
+      background: #34c759;
+    }
+
+    .account-service-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+
+    .account-service-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .account-service-btn.logout {
+      color: #ff3b30;
+      border-color: #ff3b30;
+    }
+
+    .account-service-btn.logout:hover {
+      background: #fff5f5;
+    }
+
+    [data-theme="dark"] .account-service-btn.logout:hover {
+      background: #3a2525;
+    }
+
+    /* Search input */
+    .search-container {
+      -webkit-app-region: no-drag;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 6px 30px 6px 32px;
+      font-size: 12px;
+      width: 200px;
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #007aff;
+      width: 280px;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-shortcut {
+      position: absolute;
+      right: 8px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-family: monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input:focus + .search-shortcut {
+      display: none;
+    }
+
+    /* Filter pills */
+    .filter-pills {
+      display: flex;
+      gap: 4px;
+    }
+
+    .filter-pill {
+      -webkit-app-region: no-drag;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--text-secondary);
+      color: var(--text-secondary);
+    }
+
+    .filter-pill.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: white;
+    }
+
+    /* Main layout */
+    .main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Sidebar - Headlines */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .headlines-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* Source group */
+    .source-group {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .source-group:last-child {
+      border-bottom: none;
+    }
+
+    /* Category quick nav */
+    .category-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-section {
+      padding: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-section:last-child {
+      border-bottom: none;
+    }
+
+    .nav-section-title {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-section-title svg {
+      width: 10px;
+      height: 10px;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .category-nav-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 9px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.1s ease;
+    }
+
+    .category-nav-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .category-nav-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-secondary);
+      border-color: var(--text-primary);
+    }
+
+    /* Trending topic pills */
+    .trending-pill {
+      background: transparent;
+      border: 1px solid #ff6b35;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 9px;
+      cursor: pointer;
+      color: #ff6b35;
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .trending-pill:hover {
+      background: rgba(255, 107, 53, 0.1);
+    }
+
+    .trending-pill.active {
+      background: #ff6b35;
+      color: white;
+    }
+
+    .trending-pill .count {
+      font-size: 8px;
+      opacity: 0.8;
+    }
+
+    [data-theme="dark"] .trending-pill {
+      border-color: #ff8c5a;
+      color: #ff8c5a;
+    }
+
+    [data-theme="dark"] .trending-pill:hover {
+      background: rgba(255, 140, 90, 0.15);
+    }
+
+    [data-theme="dark"] .trending-pill.active {
+      background: #ff8c5a;
+      color: #1a1a1a;
+    }
+
+    .category-label {
+      padding: 8px 12px 4px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 1;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    /* Keyboard shortcut hints */
+    .keyboard-hint {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 10px;
+      color: var(--text-muted);
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .keyboard-hint kbd {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-family: monospace;
+      font-size: 9px;
+    }
+
+    /* Article item */
+    .article-item {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    .article-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .article-item.selected {
+      background: var(--bg-selected);
+      border-left: 3px solid #007aff;
+      padding-left: 9px;
+    }
+
+    .article-item.economist.selected {
+      border-left-color: var(--accent-economist);
+    }
+
+    .article-item.ft.selected {
+      border-left-color: #b8860b;
+    }
+
+    .article-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 2px;
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .article-item-source {
+      font-weight: 600;
+    }
+
+    .article-item.economist .article-item-source {
+      color: var(--accent-economist);
+    }
+
+    .article-item.ft .article-item-source {
+      color: #b8860b;
+    }
+
+    .article-item-title {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Reader pane */
+    .reader {
+      flex: 1;
+      background: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .reader-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .reader-loading {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border-color);
+      border-top-color: var(--text-primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .reader-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 40px;
+      max-width: 100%;
+    }
+
+    .reader-article {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      padding: 48px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .reader-article-header {
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .reader-article-source {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .reader-article-source.economist {
+      color: var(--accent-economist);
+    }
+
+    .reader-article-source.ft {
+      color: #b8860b;
+    }
+
+    .reader-article-title {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+
+    .reader-article-byline {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .reader-article-date {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .reader-article-body {
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .reader-article-body p {
+      margin-bottom: 1.5em;
+    }
+
+    .reader-article-body h1,
+    .reader-article-body h2,
+    .reader-article-body h3 {
+      color: var(--text-primary);
+      margin-top: 1.5em;
+      margin-bottom: 0.5em;
+      line-height: 1.3;
+    }
+
+    .reader-article-body h2 {
+      font-size: 24px;
+    }
+
+    .reader-article-body h3 {
+      font-size: 20px;
+    }
+
+    .reader-article-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 1.5em 0;
+    }
+
+    .reader-article-body figure {
+      margin: 1.5em 0;
+    }
+
+    .reader-article-body figcaption {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .reader-article-body blockquote {
+      border-left: 3px solid var(--border-color);
+      padding-left: 20px;
+      margin: 1.5em 0;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .reader-article-body a {
+      color: #007aff;
+      text-decoration: none;
+    }
+
+    .reader-article-body a:hover {
+      text-decoration: underline;
+    }
+
+    .reader-article-body ul,
+    .reader-article-body ol {
+      margin: 1em 0;
+      padding-left: 1.5em;
+    }
+
+    .reader-article-body li {
+      margin-bottom: 0.5em;
+    }
+
+    .reader-article-actions {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 12px;
+    }
+
+    .reader-error {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .reader-error h3 {
+      font-size: 18px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .reader-error p {
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      max-width: 400px;
+    }
+
+    /* Webview styles */
+    #article-webview {
+      flex: 1;
+      border: none;
+      background: var(--bg-secondary);
+    }
+
+    /* Loading state for sidebar */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <h1>Langston News</h1>
+      <div class="header-controls">
+        <div class="search-container">
+          <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input type="text" class="search-input" id="search-input" placeholder="Search articles..." oninput="handleSearch(this.value)">
+          <kbd class="search-shortcut">/</kbd>
+        </div>
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="economist">Economist</button>
+          <button class="filter-pill" data-filter="ft">FT</button>
+          <button class="filter-pill" data-filter="bloomberg">Bloomberg</button>
+        </div>
+        <button class="btn" onclick="refreshFeeds()">Refresh</button>
+        <button class="btn theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
+          <svg class="theme-icon-light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg class="theme-icon-dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <div class="account-container">
+          <button class="account-btn" onclick="toggleAccountDropdown()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
+            </svg>
+            Account
+          </button>
+          <div class="account-dropdown" id="account-dropdown">
+            <div class="account-dropdown-header">Subscriptions</div>
+            <div class="account-service" id="account-economist">
+              <div class="account-service-info">
+                <div>
+                  <div class="account-service-name">The Economist</div>
+                  <div class="account-service-status">
+                    <span class="status-dot" id="economist-status-dot"></span>
+                    <span id="economist-status-text">Not connected</span>
+                  </div>
+                </div>
+              </div>
+              <button class="account-service-btn" id="economist-btn" onclick="handleAuthAction('economist')">Login</button>
+            </div>
+            <div class="account-service" id="account-ft">
+              <div class="account-service-info">
+                <div>
+                  <div class="account-service-name">Financial Times</div>
+                  <div class="account-service-status">
+                    <span class="status-dot" id="ft-status-dot"></span>
+                    <span id="ft-status-text">Not connected</span>
+                  </div>
+                </div>
+              </div>
+              <button class="account-service-btn" id="ft-btn" onclick="handleAuthAction('ft')">Login</button>
+            </div>
+            <div class="account-service" id="account-bloomberg">
+              <div class="account-service-info">
+                <div>
+                  <div class="account-service-name">Bloomberg</div>
+                  <div class="account-service-status">
+                    <span class="status-dot" id="bloomberg-status-dot"></span>
+                    <span id="bloomberg-status-text">Not connected</span>
+                  </div>
+                </div>
+              </div>
+              <button class="account-service-btn" id="bloomberg-btn" onclick="handleAuthAction('bloomberg')">Login</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main layout -->
+    <main class="main">
+      <!-- Sidebar - Headlines -->
+      <aside class="sidebar">
+        <div class="category-nav" id="category-nav"></div>
+        <div class="headlines-list" id="headlines-list">
+          <div class="loading-container" id="loading">
+            <div class="spinner"></div>
+            <span>Loading headlines...</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Keyboard hints -->
+      <div class="keyboard-hint">
+        <kbd>S</kbd>/<kbd>D</kbd> nav · <kbd>Enter</kbd> open · <kbd>1</kbd>-<kbd>9</kbd> categories
+      </div>
+
+      <!-- Reader pane -->
+      <section class="reader" id="reader">
+        <div class="reader-empty" id="reader-empty">
+          Select an article to read
+        </div>
+        <webview id="article-webview" partition="persist:langston-news" style="display: none; width: 100%; height: 100%;"></webview>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let currentFilter = 'all';
+    let feedData = { economist: [], ft: [], bloomberg: [] };
+    let selectedArticle = null;
+    let currentArticleUrl = '';
+    let authStatus = { economist: false, ft: false, bloomberg: false };
+    let activeCategories = []; // Categories that have articles
+    let searchQuery = ''; // Current search query
+    let activeTrendingTopic = null; // Currently selected trending topic
+    let detectedTrendingTopics = []; // Dynamically detected trending topics
+
+    // Category definitions with keywords for matching
+    const CATEGORIES = {
+      'Business': ['business', 'finance', 'markets', 'companies', 'corporate', 'economy', 'economic', 'banking', 'investment', 'stock', 'trade'],
+      'Technology': ['technology', 'tech', 'digital', 'ai', 'artificial intelligence', 'software', 'computing', 'cyber', 'internet'],
+      'Politics': ['politics', 'political', 'government', 'election', 'democracy', 'policy', 'congress', 'parliament', 'legislation'],
+      'World': ['world', 'international', 'global', 'foreign', 'diplomacy'],
+      'United States': ['united states', 'america', 'us ', 'u.s.', 'washington', 'american'],
+      'Europe': ['europe', 'european', 'eu ', 'britain', 'british', 'uk ', 'germany', 'france', 'italy', 'spain'],
+      'Asia': ['asia', 'asian', 'china', 'chinese', 'japan', 'japanese', 'india', 'indian', 'korea', 'southeast asia'],
+      'Middle East': ['middle east', 'israel', 'iran', 'saudi', 'arab', 'gulf'],
+      'Africa': ['africa', 'african'],
+      'Americas': ['latin america', 'brazil', 'mexico', 'canada', 'south america'],
+      'Climate': ['climate', 'environment', 'energy', 'green', 'carbon', 'renewable', 'sustainability'],
+      'Science': ['science', 'research', 'study', 'scientists', 'discovery'],
+      'Opinion': ['opinion', 'editorial', 'comment', 'analysis', 'perspective', 'column'],
+      'Culture': ['culture', 'arts', 'books', 'film', 'music', 'entertainment', 'lifestyle']
+    };
+
+    // Hot topic definitions - these are current events to detect dynamically
+    // Each topic has keywords to match and a display name
+    // Note: Avoid overly broad topics like "Trump" that would match everything
+    const HOT_TOPICS = {
+      'Greenland': { keywords: ['greenland', 'arctic', 'denmark'], displayName: 'Greenland' },
+      'Venezuela': { keywords: ['venezuela', 'maduro', 'caracas'], displayName: 'Venezuela' },
+      'Iran Protests': { keywords: ['iran protest', 'iranian protest', 'tehran protest'], displayName: 'Iran' },
+      'Gaza': { keywords: ['gaza', 'hamas', 'ceasefire', 'palestinian'], displayName: 'Gaza' },
+      'Immigration': { keywords: ['immigration', 'ice raid', 'migrant', 'deportation', 'border patrol'], displayName: 'Immigration' },
+      'Tariffs': { keywords: ['tariff', 'trade war', 'trade deal', 'import tax'], displayName: 'Tariffs' },
+      'AI': { keywords: ['artificial intelligence', ' ai ', 'chatgpt', 'openai', 'machine learning', 'deepseek', 'large language model'], displayName: 'AI' },
+      'Fed & Rates': { keywords: ['federal reserve', 'interest rate', 'fed rate', 'powell', 'central bank', 'monetary policy'], displayName: 'Fed & Rates' },
+      'Ukraine': { keywords: ['ukraine', 'kyiv', 'zelensky', 'russian invasion'], displayName: 'Ukraine' },
+      'China Trade': { keywords: ['china trade', 'chinese export', 'chinese import', 'beijing trade'], displayName: 'China Trade' },
+      'Crypto': { keywords: ['bitcoin', 'crypto', 'ethereum', 'blockchain'], displayName: 'Crypto' },
+      'Big Tech': { keywords: ['apple', 'google', 'meta', 'amazon', 'microsoft', 'nvidia'], displayName: 'Big Tech' },
+      'Elections': { keywords: ['election', 'vote', 'ballot', 'polling', 'campaign'], displayName: 'Elections' },
+      'Energy': { keywords: ['oil price', 'natural gas', 'opec', 'energy crisis', 'fuel'], displayName: 'Energy' },
+      'Housing': { keywords: ['housing market', 'mortgage', 'home price', 'real estate'], displayName: 'Housing' }
+    };
+
+    // Map article to a category based on its category field and title
+    function categorizeArticle(article) {
+      const text = ((article.category || '') + ' ' + (article.title || '')).toLowerCase();
+
+      for (const [category, keywords] of Object.entries(CATEGORIES)) {
+        for (const keyword of keywords) {
+          if (text.includes(keyword)) {
+            return category;
+          }
+        }
+      }
+      return 'Other';
+    }
+
+    // Detect trending topics from articles
+    function detectTrendingTopics(articles) {
+      const topicCounts = {};
+
+      for (const article of articles) {
+        const text = ((article.title || '') + ' ' + (article.category || '')).toLowerCase();
+
+        for (const [topicKey, topicData] of Object.entries(HOT_TOPICS)) {
+          for (const keyword of topicData.keywords) {
+            if (text.includes(keyword)) {
+              if (!topicCounts[topicKey]) {
+                topicCounts[topicKey] = { count: 0, displayName: topicData.displayName, keywords: topicData.keywords };
+              }
+              topicCounts[topicKey].count++;
+              break; // Count each article only once per topic
+            }
+          }
+        }
+      }
+
+      // Sort by count and return top topics (minimum 2 articles to be "trending")
+      const trending = Object.entries(topicCounts)
+        .filter(([_, data]) => data.count >= 2)
+        .sort((a, b) => b[1].count - a[1].count)
+        .slice(0, 8) // Max 8 trending topics
+        .map(([key, data]) => ({
+          key,
+          displayName: data.displayName,
+          count: data.count,
+          keywords: data.keywords
+        }));
+
+      return trending;
+    }
+
+    // Check if article matches a trending topic
+    function articleMatchesTopic(article, topicKey) {
+      const topic = HOT_TOPICS[topicKey];
+      if (!topic) return false;
+
+      const text = ((article.title || '') + ' ' + (article.category || '')).toLowerCase();
+      return topic.keywords.some(keyword => text.includes(keyword));
+    }
+
+    // Filter by trending topic
+    function filterByTrendingTopic(topicKey) {
+      if (activeTrendingTopic === topicKey) {
+        // Deselect if clicking same topic
+        activeTrendingTopic = null;
+      } else {
+        activeTrendingTopic = topicKey;
+      }
+      renderHeadlines();
+    }
+
+    // Load a URL directly in the webview (used for URL-launch support)
+    function loadUrlInWebview(url) {
+      const readerEmpty = document.getElementById('reader-empty');
+      const webview = document.getElementById('article-webview');
+      if (readerEmpty) readerEmpty.style.display = 'none';
+      webview.style.display = 'flex';
+      webview.src = url;
+      currentArticleUrl = url;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadTheme();
+      loadFeeds();
+      setupFilterButtons();
+      loadAuthStatus();
+      setupAuthListener();
+      setupDropdownClose();
+      setupKeyboardNav();
+
+      // Listen for URLs sent from main process (e.g., open-url event)
+      window.api.onOpenUrl((url) => {
+        loadUrlInWebview(url);
+      });
+
+      // Check if the app was launched with a URL argument
+      const pendingUrl = await window.api.getPendingUrl();
+      if (pendingUrl) {
+        loadUrlInWebview(pendingUrl);
+      }
+    });
+
+    // Theme functions
+    function loadTheme() {
+      const savedTheme = localStorage.getItem('langston-news-theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (savedTheme === 'light') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        // Check system preference if no saved preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      }
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      if (currentTheme === 'dark') {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('langston-news-theme', 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('langston-news-theme', 'dark');
+      }
+    }
+
+    // Search handler
+    function handleSearch(query) {
+      searchQuery = query.toLowerCase().trim();
+      renderHeadlines();
+    }
+
+    // Keyboard navigation
+    function setupKeyboardNav() {
+      document.addEventListener('keydown', (e) => {
+        // "/" to focus search
+        if (e.key === '/' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          document.getElementById('search-input').focus();
+          return;
+        }
+
+        // Escape to clear search and blur
+        if (e.key === 'Escape') {
+          const searchInput = document.getElementById('search-input');
+          if (document.activeElement === searchInput) {
+            searchInput.value = '';
+            searchQuery = '';
+            searchInput.blur();
+            renderHeadlines();
+          }
+          return;
+        }
+
+        // Ignore other shortcuts if typing in an input
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+        const articles = document.querySelectorAll('.article-item');
+        if (articles.length === 0) return;
+
+        const currentIndex = Array.from(articles).findIndex(a => a.classList.contains('selected'));
+
+        switch(e.key.toLowerCase()) {
+          case 's': // Next article (scroll down)
+            e.preventDefault();
+            if (currentIndex < articles.length - 1) {
+              articles[currentIndex + 1].click();
+              articles[currentIndex + 1].scrollIntoView({ block: 'nearest' });
+            } else if (currentIndex === -1) {
+              articles[0].click();
+              articles[0].scrollIntoView({ block: 'nearest' });
+            }
+            break;
+
+          case 'd': // Previous article (scroll up)
+            e.preventDefault();
+            if (currentIndex > 0) {
+              articles[currentIndex - 1].click();
+              articles[currentIndex - 1].scrollIntoView({ block: 'nearest' });
+            } else if (currentIndex === -1 && articles.length > 0) {
+              articles[0].click();
+              articles[0].scrollIntoView({ block: 'nearest' });
+            }
+            break;
+
+          case 'enter': // Open current article (already selected, just ensure webview focused)
+            if (currentIndex >= 0) {
+              e.preventDefault();
+              document.getElementById('article-webview').focus();
+            }
+            break;
+
+          case '1': case '2': case '3': case '4': case '5':
+          case '6': case '7': case '8': case '9':
+            // Jump to category by number
+            e.preventDefault();
+            const catIndex = parseInt(e.key) - 1;
+            if (catIndex < activeCategories.length) {
+              jumpToCategory(activeCategories[catIndex]);
+            }
+            break;
+        }
+      });
+    }
+
+    // Jump to a specific category
+    function jumpToCategory(category) {
+      const categoryLabel = document.querySelector(`.category-label[data-category="${category}"]`);
+      if (categoryLabel) {
+        categoryLabel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Update active state in nav
+        document.querySelectorAll('.category-nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.category === category);
+        });
+      }
+    }
+
+    // Build category navigation bar with trending topics and static categories
+    function buildCategoryNav(categories, trendingTopics) {
+      activeCategories = categories;
+      detectedTrendingTopics = trendingTopics;
+      const nav = document.getElementById('category-nav');
+
+      let html = '';
+
+      // Trending topics section (if any detected)
+      if (trendingTopics.length > 0) {
+        html += `
+          <div class="nav-section">
+            <div class="nav-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+              </svg>
+              Trending Now
+            </div>
+            <div class="nav-pills">
+              ${trendingTopics.map(topic =>
+                `<button class="trending-pill ${activeTrendingTopic === topic.key ? 'active' : ''}"
+                         data-topic="${topic.key}"
+                         onclick="filterByTrendingTopic('${topic.key}')">
+                  ${topic.displayName}
+                  <span class="count">${topic.count}</span>
+                </button>`
+              ).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Static categories section
+      html += `
+        <div class="nav-section">
+          <div class="nav-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/>
+              <rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            Categories
+          </div>
+          <div class="nav-pills">
+            ${categories.map((cat, i) =>
+              `<button class="category-nav-btn" data-category="${cat}" onclick="jumpToCategory('${cat}')">${i + 1}. ${cat}</button>`
+            ).join('')}
+          </div>
+        </div>
+      `;
+
+      nav.innerHTML = html;
+    }
+
+    // Load authentication status
+    async function loadAuthStatus() {
+      authStatus = await window.api.getAuthStatus();
+      updateAuthUI();
+    }
+
+    // Listen for auth status changes
+    function setupAuthListener() {
+      window.api.onAuthStatusChanged((data) => {
+        authStatus[data.service] = data.authenticated;
+        updateAuthUI();
+      });
+    }
+
+    // Update auth UI based on status
+    function updateAuthUI() {
+      // Economist
+      const economistDot = document.getElementById('economist-status-dot');
+      const economistText = document.getElementById('economist-status-text');
+      const economistBtn = document.getElementById('economist-btn');
+
+      if (authStatus.economist) {
+        economistDot.classList.add('connected');
+        economistText.textContent = 'Connected';
+        economistBtn.textContent = 'Logout';
+        economistBtn.classList.add('logout');
+      } else {
+        economistDot.classList.remove('connected');
+        economistText.textContent = 'Not connected';
+        economistBtn.textContent = 'Login';
+        economistBtn.classList.remove('logout');
+      }
+
+      // FT
+      const ftDot = document.getElementById('ft-status-dot');
+      const ftText = document.getElementById('ft-status-text');
+      const ftBtn = document.getElementById('ft-btn');
+
+      if (authStatus.ft) {
+        ftDot.classList.add('connected');
+        ftText.textContent = 'Connected';
+        ftBtn.textContent = 'Logout';
+        ftBtn.classList.add('logout');
+      } else {
+        ftDot.classList.remove('connected');
+        ftText.textContent = 'Not connected';
+        ftBtn.textContent = 'Login';
+        ftBtn.classList.remove('logout');
+      }
+    }
+
+    // Toggle account dropdown
+    function toggleAccountDropdown() {
+      const dropdown = document.getElementById('account-dropdown');
+      dropdown.classList.toggle('show');
+    }
+
+    // Close dropdown when clicking outside
+    function setupDropdownClose() {
+      document.addEventListener('click', (e) => {
+        const container = document.querySelector('.account-container');
+        const dropdown = document.getElementById('account-dropdown');
+        if (!container.contains(e.target)) {
+          dropdown.classList.remove('show');
+        }
+      });
+    }
+
+    // Handle login/logout action
+    async function handleAuthAction(service) {
+      if (authStatus[service]) {
+        await window.api.logout(service);
+      } else {
+        window.api.openLogin(service);
+      }
+      document.getElementById('account-dropdown').classList.remove('show');
+    }
+
+    // Setup filter buttons
+    function setupFilterButtons() {
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderHeadlines();
+        });
+      });
+    }
+
+    // Load feeds
+    async function loadFeeds() {
+      const list = document.getElementById('headlines-list');
+      list.innerHTML = `
+        <div class="loading-container">
+          <div class="spinner"></div>
+          <span>Loading headlines...</span>
+        </div>
+      `;
+
+      try {
+        feedData = await window.api.fetchFeeds('all');
+        renderHeadlines();
+      } catch (error) {
+        list.innerHTML = `
+          <div class="loading-container">
+            <span>Failed to load feeds</span>
+          </div>
+        `;
+      }
+    }
+
+    // Refresh feeds
+    function refreshFeeds() {
+      loadFeeds();
+    }
+
+    // Render headlines grouped by category
+    function renderHeadlines() {
+      const list = document.getElementById('headlines-list');
+
+      // Collect all articles based on filter
+      let allArticles = [];
+
+      if (currentFilter === 'all' || currentFilter === 'economist') {
+        allArticles = allArticles.concat(
+          feedData.economist.map(a => ({ ...a, source: 'economist' }))
+        );
+      }
+
+      if (currentFilter === 'all' || currentFilter === 'ft') {
+        allArticles = allArticles.concat(
+          feedData.ft.map(a => ({ ...a, source: 'ft' }))
+        );
+      }
+
+      if (currentFilter === 'all' || currentFilter === 'bloomberg') {
+        allArticles = allArticles.concat(
+          feedData.bloomberg.map(a => ({ ...a, source: 'bloomberg' }))
+        );
+      }
+
+      // Filter to only articles from the past week
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+      allArticles = allArticles.filter(a => new Date(a.pubDate) >= oneWeekAgo);
+
+      // Filter by search query
+      if (searchQuery) {
+        allArticles = allArticles.filter(a => {
+          const title = (a.title || '').toLowerCase();
+          const category = (a.category || '').toLowerCase();
+          return title.includes(searchQuery) || category.includes(searchQuery);
+        });
+      }
+
+      // Detect trending topics from all articles (before any topic filtering)
+      // We detect from the full set so trending topics remain visible even when one is selected
+      const articlesForTrending = searchQuery ? allArticles : [...feedData.economist, ...feedData.ft, ...feedData.bloomberg]
+        .map(a => ({ ...a, source: a.source || 'unknown' }))
+        .filter(a => new Date(a.pubDate) >= oneWeekAgo);
+      const trendingTopics = detectTrendingTopics(articlesForTrending);
+
+      // Filter by trending topic if one is selected
+      if (activeTrendingTopic) {
+        allArticles = allArticles.filter(a => articleMatchesTopic(a, activeTrendingTopic));
+      }
+
+      // Group articles by category
+      const categoryGroups = {};
+      for (const article of allArticles) {
+        const category = categorizeArticle(article);
+        if (!categoryGroups[category]) {
+          categoryGroups[category] = [];
+        }
+        categoryGroups[category].push(article);
+      }
+
+      // Sort articles within each category by date
+      for (const category in categoryGroups) {
+        categoryGroups[category].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+      }
+
+      // Define category order (prioritize main categories)
+      const categoryOrder = ['Business', 'Technology', 'Politics', 'World', 'United States', 'Europe', 'Asia', 'Middle East', 'Africa', 'Americas', 'Climate', 'Science', 'Opinion', 'Culture', 'Other'];
+
+      // Find which categories have articles
+      const presentCategories = categoryOrder.filter(cat => categoryGroups[cat] && categoryGroups[cat].length > 0);
+      buildCategoryNav(presentCategories, trendingTopics);
+
+      let html = '';
+
+      for (const category of presentCategories) {
+        html += `<div class="category-group">`;
+        html += `<div class="category-label" data-category="${category}">${category}</div>`;
+        html += categoryGroups[category].map(article =>
+          renderArticleItem(article, article.source)
+        ).join('');
+        html += `</div>`;
+      }
+
+      if (!html) {
+        html = `<div class="loading-container"><span>No articles found</span></div>`;
+      }
+
+      list.innerHTML = html;
+
+      // Add click handlers
+      list.querySelectorAll('.article-item').forEach(item => {
+        item.addEventListener('click', () => selectArticle(item));
+      });
+    }
+
+    // Render article item
+    function renderArticleItem(article, source) {
+      const date = new Date(article.pubDate);
+      const timeAgo = getTimeAgo(date);
+      const isSelected = selectedArticle && selectedArticle.link === article.link;
+      const sourceName = source === 'economist' ? 'Economist' : source === 'ft' ? 'FT' : 'Bloomberg';
+
+      return `
+        <div class="article-item ${source} ${isSelected ? 'selected' : ''}"
+             data-url="${escapeHtml(article.link)}"
+             data-title="${escapeHtml(article.title)}"
+             data-source="${source}"
+             data-category="${escapeHtml(article.category || '')}">
+          <div class="article-item-meta">
+            <span class="article-item-source">${sourceName}</span>
+            <span>·</span>
+            <span>${timeAgo}</span>
+          </div>
+          <div class="article-item-title">${escapeHtml(article.title)}</div>
+        </div>
+      `;
+    }
+
+    // Select and load article
+    async function selectArticle(item) {
+      const url = item.dataset.url;
+      const title = item.dataset.title;
+      const source = item.dataset.source;
+      const category = item.dataset.category;
+
+      currentArticleUrl = url;
+      selectedArticle = { link: url, title, source, category };
+
+      // Update selected state in sidebar
+      document.querySelectorAll('.article-item').forEach(el => el.classList.remove('selected'));
+      item.classList.add('selected');
+
+      // Hide the empty state and show webview
+      const readerEmpty = document.getElementById('reader-empty');
+      const webview = document.getElementById('article-webview');
+
+      if (readerEmpty) readerEmpty.style.display = 'none';
+
+      // Show webview and load the article URL directly
+      webview.style.display = 'flex';
+      webview.src = url;
+
+    }
+
+    // Setup webview to hide Bloomberg browser banner
+    (function() {
+      const webview = document.getElementById('article-webview');
+      webview.addEventListener('did-finish-load', function() {
+        if (webview.src.includes('bloomberg.com')) {
+          // Use JavaScript to find and hide only the browser warning banner
+          webview.executeJavaScript(`
+            (function() {
+              // Find the banner by looking for the specific warning text
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+              let node;
+              while (node = walker.nextNode()) {
+                if (node.textContent.includes('Your browser is:') && node.textContent.includes('Electron')) {
+                  // Found the warning text, now find the top-level banner container
+                  let banner = node.parentElement;
+                  while (banner && banner.parentElement && banner.parentElement !== document.body) {
+                    banner = banner.parentElement;
+                  }
+                  if (banner) {
+                    banner.style.display = 'none';
+                  }
+                  break;
+                }
+              }
+            })();
+          `);
+        }
+      });
+    })();
+
+    // Open in external browser
+    function openInBrowser() {
+      if (currentArticleUrl) {
+        window.api.openExternal(currentArticleUrl);
+      }
+    }
+
+    // Utility: Get time ago string
+    function getTimeAgo(date) {
+      const seconds = Math.floor((new Date() - date) / 1000);
+      if (seconds < 60) return 'Just now';
+      if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+      if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+      if (seconds < 604800) return `${Math.floor(seconds / 86400)}d ago`;
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    // Utility: Escape HTML
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
